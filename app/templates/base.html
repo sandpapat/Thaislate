@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="{{ get_current_locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Thaislate: Thai-English Grammar Learning Tool{% endblock %}</title>
+    <meta name="description" content="{% block description %}Thaislate - Learn Thai-English grammar with AI-powered translation, tense classification, and explanation tools{% endblock %}">
+    <meta name="keywords" content="Thai, English, grammar, learning, AI, translation, tense, classification"}
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-user-logged-in="{% if current_user.is_authenticated %}true{% else %}false{% endif %}">
+    <!-- Skip to content link for keyboard navigation -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary" role="navigation" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}" aria-label="Home - Thaislate.ai">
+                <i class="bi bi-translate" aria-hidden="true"></i> <strong>Thaislate.ai</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" role="menubar">
+                    <li class="nav-item" role="none">
+                        <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" 
+                           href="{{ url_for('main.index') }}" role="menuitem"
+                           {% if request.endpoint == 'main.index' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-house" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                หน้าหลัก
+                            {% else %}
+                                Home
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item" role="none">
+                        <a class="nav-link {% if request.endpoint == 'main.tenses' %}active{% endif %}" 
+                           href="{{ url_for('main.tenses') }}" role="menuitem"
+                           {% if request.endpoint == 'main.tenses' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-book" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                <span lang="th">คู่มือ Tense</span>
+                            {% else %}
+                                Tense Guide
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown" role="none">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['main.classifier_performance', 'main.pipeline_performance', 'main.system_performance'] %}active{% endif %}" 
+                           href="#" role="menuitem" data-bs-toggle="dropdown" aria-expanded="false"
+                           aria-haspopup="true" id="performanceDropdown">
+                            <i class="bi bi-speedometer2" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                ประสิทธิภาพ
+                            {% else %}
+                                Performance
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="performanceDropdown" role="menu">
+                            <li role="none"><a class="dropdown-item {% if request.endpoint == 'main.system_performance' %}active{% endif %}" 
+                                href="{{ url_for('main.system_performance') }}" role="menuitem">
+                                <i class="bi bi-graph-up me-2" aria-hidden="true"></i>
+                                {% if get_current_locale() == 'th' %}
+                                    ประสิทธิภาพระบบ
+                                {% else %}
+                                    System Performance
+                                {% endif %}
+                            </a></li>
+                            <li role="none"><hr class="dropdown-divider"></li>
+                            <li role="none"><a class="dropdown-item {% if request.endpoint == 'main.classifier_performance' %}active{% endif %}" 
+                                href="{{ url_for('main.classifier_performance') }}" role="menuitem">
+                                <i class="bi bi-cpu me-2" aria-hidden="true"></i>
+                                {% if get_current_locale() == 'th' %}
+                                    ตัวจำแนก BERT
+                                {% else %}
+                                    BERT Classifier
+                                {% endif %}
+                            </a></li>
+                            <li role="none"><a class="dropdown-item {% if request.endpoint == 'main.pipeline_performance' %}active{% endif %}" 
+                                href="{{ url_for('main.pipeline_performance') }}" role="menuitem">
+                                <i class="bi bi-diagram-3 me-2" aria-hidden="true"></i>
+                                {% if get_current_locale() == 'th' %}
+                                    Pipeline เต็มรูปแบบ
+                                {% else %}
+                                    Full Pipeline
+                                {% endif %}
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" role="none">
+                        <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" 
+                           href="{{ url_for('main.about') }}" role="menuitem"
+                           {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-info-circle" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                เกี่ยวกับเรา
+                            {% else %}
+                                About Us
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Language & Dark Mode Toggles -->
+                <ul class="navbar-nav ms-2" role="menubar">
+                    <!-- Language Switcher -->
+                    <li class="nav-item" role="none">
+                        {% if request.endpoint == 'main.predict' %}
+                            <!-- Disabled language switcher on results page -->
+                            <span class="nav-link btn btn-link border-0 p-2 text-muted" 
+                                  style="cursor: not-allowed; opacity: 0.5;"
+                                  title="{% if get_current_locale() == 'th' %}การเปลี่ยนภาษาไม่พร้อมใช้งานในหน้านี้{% else %}Language switching not available on this page{% endif %}">
+                                {% if get_current_locale() == 'th' %}
+                                    <span class="fw-bold" style="font-size: 0.9rem;">EN</span>
+                                {% else %}
+                                    <span class="fw-bold" style="font-size: 0.9rem;">ไทย</span>
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            {% if get_current_locale() == 'th' %}
+                            <a href="{{ url_for('main.set_language', language='en') }}" 
+                               class="nav-link btn btn-link border-0 p-2"
+                               role="menuitem"
+                               aria-label="Switch to English"
+                               title="Switch to English">
+                                <span class="fw-bold" style="font-size: 0.9rem;">EN</span>
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('main.set_language', language='th') }}" 
+                               class="nav-link btn btn-link border-0 p-2"
+                               role="menuitem"
+                               aria-label="เปลี่ยนเป็นภาษาไทย"
+                               title="เปลี่ยนเป็นภาษาไทย">
+                                <span class="fw-bold" style="font-size: 0.9rem;">ไทย</span>
+                            </a>
+                            {% endif %}
+                        {% endif %}
+                    </li>
+                    <!-- Dark Mode Toggle -->
+                    <li class="nav-item" role="none">
+                        <button class="nav-link btn btn-link border-0 p-2" 
+                                id="darkModeToggle" 
+                                type="button" 
+                                role="menuitem"
+                                aria-label="Toggle dark mode"
+                                title="Toggle dark mode">
+                            <i class="bi bi-moon-fill" id="darkModeIcon" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Login/Logout section -->
+                <ul class="navbar-nav ms-2" role="menubar">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown" role="none">
+                            <a class="nav-link dropdown-toggle" href="#" role="menuitem" data-bs-toggle="dropdown" 
+                               aria-expanded="false" aria-haspopup="true" id="userDropdown">
+                                <i class="bi bi-person-circle" aria-hidden="true"></i> 
+                                Welcome {{ current_user.pseudocode }}! 
+                                {% if current_user.is_proficient() %}
+                                    <span class="badge bg-warning text-dark ms-1">Proficient</span>
+                                {% else %}
+                                    <span class="badge bg-secondary ms-1">Normal</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" role="menu">
+                                <li role="none"><span class="dropdown-item-text text-muted">
+                                    <small>{{ current_user.get_user_type_display() }} User</small>
+                                </span></li>
+                                <li role="none"><hr class="dropdown-divider"></li>
+                                <li role="none"><a class="dropdown-item {% if request.endpoint == 'main.user_analytics' %}active{% endif %}" 
+                                    href="{{ url_for('main.user_analytics') }}" role="menuitem">
+                                    <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+                                    {% if get_current_locale() == 'th' %}
+                                        ข้อมูลของฉัน
+                                    {% else %}
+                                        My Analytics
+                                    {% endif %}
+                                </a></li>
+                                <li role="none"><hr class="dropdown-divider"></li>
+                                <li role="none"><a class="dropdown-item" href="{{ url_for('auth.logout') }}" role="menuitem">
+                                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                                    {% if get_current_locale() == 'th' %}
+                                        ออกจากระบบ
+                                    {% else %}
+                                        Logout
+                                    {% endif %}
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item" role="none">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}" role="menuitem">
+                                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> 
+                                {% if get_current_locale() == 'th' %}
+                                    เข้าสู่ระบบ
+                                {% else %}
+                                    Login
+                                {% endif %}
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div role="alert" aria-live="polite" aria-atomic="true">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" 
+                             role="alert" aria-labelledby="alert-{{ loop.index }}-title">
+                            <span id="alert-{{ loop.index }}-title" class="visually-hidden">
+                                {{ 'Error' if category == 'error' else category.title() }} message:
+                            </span>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" 
+                                    aria-label="Close alert message"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="container py-4" id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="text-muted mb-0">
+                MSc Dissertation - Computer Science with Speech and Language Processing
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Dark Mode Toggle Script -->
+    <script>
+        // Dark mode functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const darkModeIcon = document.getElementById('darkModeIcon');
+            const body = document.body;
+            
+            // Check if elements exist (important for mobile)
+            if (!darkModeToggle || !darkModeIcon) {
+                console.error('Dark mode elements not found');
+                return;
+            }
+            
+            // Check for saved theme preference or default to system preference
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            // Set initial theme
+            let currentTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            
+            function setTheme(theme) {
+                if (theme === 'dark') {
+                    body.setAttribute('data-theme', 'dark');
+                    darkModeIcon.className = 'bi bi-sun-fill';
+                    darkModeToggle.setAttribute('aria-label', 'Switch to light mode');
+                    darkModeToggle.setAttribute('title', 'Switch to light mode');
+                } else {
+                    body.setAttribute('data-theme', 'light');
+                    darkModeIcon.className = 'bi bi-moon-fill';
+                    darkModeToggle.setAttribute('aria-label', 'Switch to dark mode');
+                    darkModeToggle.setAttribute('title', 'Switch to dark mode');
+                }
+                currentTheme = theme;
+                localStorage.setItem('theme', theme);
+            }
+            
+            // Apply initial theme
+            setTheme(currentTheme);
+            
+            // Toggle theme on button click
+            darkModeToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+            });
+            
+            // Touch event for mobile
+            darkModeToggle.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+            });
+            
+            // Listen for system theme changes
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                if (!localStorage.getItem('theme')) {
+                    setTheme(e.matches ? 'dark' : 'light');
+                }
+            });
+            
+            // Keyboard accessibility
+            darkModeToggle.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    darkModeToggle.click();
+                }
+            });
+        });
+        
+        // Apply theme immediately to prevent flash
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            if (theme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    
+    <!-- Session Management and Activity Tracking -->
+    <script src="{{ url_for('static', filename='js/session-management.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

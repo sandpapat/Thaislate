@@ -1,0 +1,1056 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Thaislate{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 4rem 0 2rem;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        margin: -2rem -12px 3rem -12px;
+        border-radius: 0 0 2rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+        animation: float 20s ease-in-out infinite;
+        pointer-events: none;
+        z-index: -1;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    .hero-title {
+        font-size: clamp(2.5rem, 8vw, 4rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .floating-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        backdrop-filter: var(--glass-backdrop);
+        -webkit-backdrop-filter: var(--glass-backdrop);
+        box-shadow: var(--glass-shadow);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .floating-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    }
+    
+    .floating-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px 0 rgba(31, 38, 135, 0.2);
+    }
+    
+    .modern-textarea {
+        background: var(--input-bg);
+        border: 2px solid var(--input-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        font-size: 1.1rem;
+        resize: vertical;
+        min-height: 120px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+    
+    .modern-textarea:focus {
+        border-color: var(--input-border-focus);
+        box-shadow: var(--input-shadow-focus);
+        transform: scale(1.02);
+    }
+    
+    .modern-btn {
+        background: var(--button-primary);
+        border: none;
+        border-radius: 16px;
+        padding: 1rem 2rem;
+        font-weight: 600;
+        font-size: 1.125rem;
+        transition: all 0.3s ease;
+        box-shadow: var(--button-shadow);
+        text-transform: none;
+        letter-spacing: -0.01em;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .modern-btn:hover::before {
+        left: 100%;
+    }
+    
+    .modern-btn:hover {
+        background: var(--button-primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px 0 rgba(59, 130, 246, 0.4);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .stat-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--brand-primary);
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    /* Real-time Progress Bar Styling */
+    .progress-container {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px var(--card-shadow);
+        transition: all 0.3s ease;
+    }
+    
+    .progress-text {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .progress-percentage {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--button-primary);
+    }
+    
+    /* Loading Section */
+    .loading-container {
+        padding: 2rem;
+        border-radius: 16px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: var(--glass-backdrop);
+        box-shadow: var(--glass-shadow);
+    }
+    
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+    
+    #countdownContainer .badge {
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    #countdownTime {
+        font-weight: 700;
+        font-size: 1.1em;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .loading-container {
+            padding: 1.5rem;
+        }
+        
+        #countdownContainer .badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+    }
+    
+    /* Dark Mode Specific Adjustments */
+    [data-theme="dark"] .loading-container {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    /* Tips Box Styling */
+    .tips-box {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        backdrop-filter: var(--glass-backdrop);
+        -webkit-backdrop-filter: var(--glass-backdrop);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .tips-header {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .tips-header h5 {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+    
+    .tips-content {
+        padding: 1.5rem;
+    }
+    
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1.25rem;
+    }
+    
+    .tip-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .tip-icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: var(--brand-primary);
+        flex-shrink: 0;
+        margin-top: 0.25rem;
+    }
+    
+    .tip-item strong {
+        color: var(--text-primary);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+    
+    .tip-item p {
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+    
+    .btn-close {
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
+    }
+    
+    .btn-close:hover {
+        opacity: 1;
+    }
+    
+    /* Dark mode adjustments */
+    [data-theme="dark"] .tips-header {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+    }
+    
+    [data-theme="dark"] .btn-close {
+        filter: invert(1);
+    }
+    
+    /* Responsive tips */
+    @media (max-width: 768px) {
+        .tip-item {
+            flex-direction: column;
+        }
+        .tip-icon {
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">
+            <i class="bi bi-translate me-3"></i>Thaislate
+        </h1>
+        <p class="hero-subtitle">
+            {% if get_current_locale() == 'th' %}
+                การเรียนรู้ไวยากรณ์ไทย-อังกฤษด้วยเทคโนโลยี AI พร้อมคำอธิบายที่ชาญฉลาด
+            {% else %}
+                NLP-powered Thai-English grammar learning with intelligent explanations
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {% if current_user.is_authenticated %}
+            <div class="floating-card">
+                <div class="card-body">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-chat-text me-2" aria-hidden="true"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            พร้อมเรียนรู้แล้วหรือยัง?
+                        {% else %}
+                            Ready to Learn?
+                        {% endif %}
+                    </h2>
+                    
+                    <p class="text-center text-muted mb-4">
+                        {% if get_current_locale() == 'th' %}
+                            ใส่ประโยคภาษาไทยเพื่อวิเคราะห์การแปลเป็นภาษาอังกฤษและโครงสร้างไวยากรณ์
+                        {% else %}
+                            Enter a Thai sentence to analyze its English translation and grammatical structure
+                        {% endif %}
+                    </p>
+
+                    <!-- Tips Box -->
+                    <div class="tips-box mb-4" id="tipsBox">
+                        <div class="tips-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                {% if get_current_locale() == 'th' %}
+                                    เคล็ดลับสำหรับผลลัพธ์ที่ดีที่สุด
+                                {% else %}
+                                    Tips for Best Results
+                                {% endif %}
+                            </h5>
+                            <button type="button" class="btn-close btn-sm" 
+                                    aria-label="{% if get_current_locale() == 'th' %}ปิดเคล็ดลับ{% else %}Close tips{% endif %}" 
+                                    onclick="document.getElementById('tipsBox').style.display='none'"></button>
+                        </div>
+                        <div class="tips-content">
+                            <div class="tip-item">
+                                <i class="bi bi-person-x-fill tip-icon"></i>
+                                <div>
+                                    {% if get_current_locale() == 'th' %}
+                                        <strong>หลีกเลี่ยงชื่อจริงและสถานที่จริง</strong>
+                                        <p class="mb-0 small">เพื่อความเป็นส่วนตัว กรุณาหลีกเลี่ยงการใช้ชื่อคนไทยจริงหรือสถานที่จริงในประโยคของคุณ</p>
+                                    {% else %}
+                                        <strong>Avoid Real Names & Places</strong>
+                                        <p class="mb-0 small">For privacy, please avoid using real Thai names or specific locations in your sentences.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <i class="bi bi-text-left tip-icon"></i>
+                                <div>
+                                    {% if get_current_locale() == 'th' %}
+                                        <strong>ประโยคเรียบง่ายทำงานได้ดีที่สุด</strong>
+                                        <p class="mb-0 small">ตัวจำแนกทำงานได้ดีที่สุดกับโครงสร้างประโยคที่เรียบง่าย แม้ว่าจะรองรับประโยคความซ้อนได้ แต่ความแม่นยำจะต่ำกว่าประโยคความเดียว</p>
+                                    {% else %}
+                                        <strong>Simple Sentences Work Best</strong>
+                                        <p class="mb-0 small">The classifier performs optimally with simple sentence structures. While compound and complex sentences are allowed, accuracy may be higher with simpler constructions.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <i class="bi bi-clock-history tip-icon"></i>
+                                <div>
+                                    {% if get_current_locale() == 'th' %}
+                                        <strong>รวมตัวบ่งชี้เวลา</strong>
+                                        <p class="mb-0 small">เนื่องจากภาษาไทยไม่มี tense ทางไวยากรณ์ จึงควรเพิ่มตัวบ่งชี้เวลา (เมื่อวาน, พรุ่งนี้, ตอนนี้) หรือบริบทเพื่อช่วยโมเดลระบุ tense ที่ถูกต้อง</p>
+                                    {% else %}
+                                        <strong>Include Time Markers</strong>
+                                        <p class="mb-0 small">Since Thai doesn't have grammatical tense, add time markers (เมื่อวาน, พรุ่งนี้, ตอนนี้) or context clues to help the model identify the correct tense.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                <form method="POST" action="{{ url_for('main.predict') }}" id="analyseForm" novalidate>
+                    <div class="mb-4">
+                        <label for="thai_text" class="form-label">
+                            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                ประโยคภาษาไทย
+                            {% else %}
+                                Thai Sentence
+                            {% endif %}
+                        </label>
+                        <textarea 
+                            class="form-control modern-textarea thai-text" 
+                            id="thai_text" 
+                            name="thai_text" 
+                            rows="3" 
+                            placeholder="{% if get_current_locale() == 'th' %}พิมพ์ประโยคภาษาไทยที่นี่...{% else %}Type Thai sentence here...{% endif %}"
+                            lang="th"
+                            required
+                            autofocus
+                            aria-describedby="textStats"
+                            aria-invalid="false"
+                        ></textarea>
+                        
+                        <!-- Validation feedback -->
+                        <div id="validationFeedback" class="mt-2" role="alert" aria-live="polite"></div>
+                        
+                        <!-- Text statistics -->
+                        <div id="textStats" class="mt-2 d-none" aria-live="polite">
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-123" aria-hidden="true"></i> 
+                                        <span id="tokenCount" aria-label="Token count">0</span>/<span id="tokenLimit">100</span>
+                                    </small>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-translate" aria-hidden="true"></i> 
+                                        <span id="thaiPercentage" aria-label="Thai percentage">0</span>% Thai
+                                    </small>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-text-paragraph" aria-hidden="true"></i> 
+                                        <span id="sentenceCount" aria-label="Sentence count">0</span> sentences
+                                    </small>
+                                </div>
+                                <div class="col-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-speedometer2" aria-hidden="true"></i> 
+                                        <span id="validationStatus" aria-label="Validation status">Ready</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn modern-btn" id="submitBtn" 
+                                aria-describedby="submit-help">
+                            <i class="bi bi-play-circle me-2" aria-hidden="true"></i> 
+                            {% if get_current_locale() == 'th' %}
+                                วิเคราะห์ด้วย AI
+                            {% else %}
+                                Analyze with AI
+                            {% endif %}
+                        </button>
+                        <div id="submit-help" class="visually-hidden">
+                            {% if get_current_locale() == 'th' %}
+                                ส่งข้อความภาษาไทยเพื่อการแปลและการวิเคราะห์ไวยากรณ์
+                            {% else %}
+                                Submit Thai text for translation and grammatical analysis
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Indicator (Hidden by default) -->
+                    <div id="loadingSection" class="mt-4 d-none text-center" aria-live="polite">
+                        <div class="loading-container">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div id="loadingMessage">
+                                {% if get_current_locale() == 'th' %}
+                                    <h5 id="loadingMessageTh">กำลังประมวลผลข้อความของคุณ...</h5>
+                                {% else %}
+                                    <h5 id="loadingMessageEn">Processing your text...</h5>
+                                {% endif %}
+                                <div id="countdownContainer" class="mt-3">
+                                    <span class="badge bg-secondary fs-6">
+                                        <i class="bi bi-clock me-1"></i>
+                                        <span id="countdownTime">~8</span> 
+                                        {% if get_current_locale() == 'th' %}
+                                            วินาทีที่เหลือ
+                                        {% else %}
+                                            seconds remaining
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Modern Statistics -->
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">AI</div>
+                            <div class="stat-label">Powered</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">Thai</div>
+                            <div class="stat-label">Focused</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- Information Cards -->
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-translate text-primary" style="font-size: 2rem;" aria-hidden="true"></i>
+                        <h5 class="card-title mt-2">
+                            {% if get_current_locale() == 'th' %}
+                                การแปล
+                            {% else %}
+                                Translation
+                            {% endif %}
+                        </h5>
+                        <p class="card-text small">
+                            {% if get_current_locale() == 'th' %}
+                                ไทยเป็นอังกฤษด้วย Typhoon Translate 4B (ในเครื่อง)
+                            {% else %}
+                                Thai to English using Typhoon Translate 4B (local)
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-tags text-success" style="font-size: 2rem;" aria-hidden="true"></i>
+                        <h5 class="card-title mt-2">
+                            {% if get_current_locale() == 'th' %}
+                                การจำแนก
+                            {% else %}
+                                Classification
+                            {% endif %}
+                        </h5>
+                        <p class="card-text small">
+                            {% if get_current_locale() == 'th' %}
+                                การตรวจจับ Tense ด้วย XLM-RoBERTa
+                            {% else %}
+                                Tense detection using XLM-RoBERTa
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-lightbulb text-warning" style="font-size: 2rem;" aria-hidden="true"></i>
+                        <h5 class="card-title mt-2">
+                            {% if get_current_locale() == 'th' %}
+                                คำอธิบาย
+                            {% else %}
+                                Explanation
+                            {% endif %}
+                        </h5>
+                        <p class="card-text small">
+                            {% if get_current_locale() == 'th' %}
+                                เคล็ดลับไวยากรณ์ด้วย Typhoon 2.1 12B Instruct (API)
+                            {% else %}
+                                Grammar tips using Typhoon 2.1 12B Instruct (API)
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-keyboard text-info" style="font-size: 2rem;" aria-hidden="true"></i>
+                        <h5 class="card-title mt-2">
+                            {% if get_current_locale() == 'th' %}
+                                แป้นพิมพ์ลัด
+                            {% else %}
+                                Keyboard Shortcuts
+                            {% endif %}
+                        </h5>
+                        <div class="card-text small">
+                            {% if get_current_locale() == 'th' %}
+                                <p class="mb-1"><kbd>Alt + S</kbd> โฟกัสช่องใส่ข้อความ</p>
+                                <p class="mb-1"><kbd>Alt + Enter</kbd> ส่ง</p>
+                                <p class="mb-0"><kbd>Escape</kbd> ล้างข้อความ</p>
+                            {% else %}
+                                <p class="mb-1"><kbd>Alt + S</kbd> Focus input</p>
+                                <p class="mb-1"><kbd>Alt + Enter</kbd> Submit</p>
+                                <p class="mb-0"><kbd>Escape</kbd> Clear text</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Not logged in message -->
+        <div class="floating-card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-lock" style="font-size: 4rem; color: var(--brand-primary);"></i>
+                <h2 class="mt-3 mb-3">
+                    {% if get_current_locale() == 'th' %}
+                        ยินดีต้อนรับสู่ Thaislate
+                    {% else %}
+                        Welcome to Thaislate
+                    {% endif %}
+                </h2>
+                <p class="text-muted mb-4">
+                    {% if get_current_locale() == 'th' %}
+                        กรุณาเข้าสู่ระบบด้วยรหัสนามแฝง 5 หลักเพื่อเข้าใช้เครื่องมือเรียนรู้ไวยากรณ์ไทย-อังกฤษที่ขับเคลื่อนด้วย AI
+                    {% else %}
+                        Please log in with your 5-digit pseudocode to access the AI-powered Thai-English grammar learning tool
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('auth.login') }}" class="btn modern-btn">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> 
+                    {% if get_current_locale() == 'th' %}
+                        เข้าสู่ระบบเพื่อเริ่มเรียนรู้
+                    {% else %}
+                        Login to Start Learning
+                    {% endif %}
+                </a>
+                
+                <!-- Features Preview -->
+                <div class="stats-grid mt-4">
+                    <div class="stat-item">
+                        <div class="stat-number"><i class="bi bi-translate"></i></div>
+                        <div class="stat-label">
+                            {% if get_current_locale() == 'th' %}
+                                การแปล
+                            {% else %}
+                                Translation
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number"><i class="bi bi-tags"></i></div>
+                        <div class="stat-label">
+                            {% if get_current_locale() == 'th' %}
+                                วิเคราะห์ Tense
+                            {% else %}
+                                Tense Analysis
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number"><i class="bi bi-lightbulb"></i></div>
+                        <div class="stat-label">
+                            {% if get_current_locale() == 'th' %}
+                                คำอธิบาย
+                            {% else %}
+                                Explanations
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number"><i class="bi bi-graph-up"></i></div>
+                        <div class="stat-label">
+                            {% if get_current_locale() == 'th' %}
+                                เรียนรู้ได้ดีขึ้น
+                            {% else %}
+                                Learn Better
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if current_user.is_authenticated %}
+<script>
+    let validationTimeout;
+    let isValidInput = false;
+    
+    // Real-time validation as user types
+    document.getElementById('thai_text').addEventListener('input', function() {
+        clearTimeout(validationTimeout);
+        const text = this.value.trim();
+        
+        if (text.length === 0) {
+            document.getElementById('textStats').classList.add('d-none');
+            document.getElementById('validationFeedback').innerHTML = '';
+            this.setAttribute('aria-invalid', 'false');
+            isValidInput = false;
+            return;
+        }
+        
+        // Show loading state
+        document.getElementById('textStats').classList.remove('d-none');
+        document.getElementById('validationStatus').textContent = 'Checking...';
+        
+        // Debounce validation requests
+        validationTimeout = setTimeout(() => {
+            validateInput(text);
+        }, 300);
+    });
+    
+    // Keyboard navigation support
+    document.addEventListener('keydown', function(e) {
+        // Alt + S to focus on textarea
+        if (e.altKey && e.key === 's') {
+            e.preventDefault();
+            document.getElementById('thai_text').focus();
+        }
+        
+        // Alt + Enter to submit form
+        if (e.altKey && e.key === 'Enter') {
+            e.preventDefault();
+            const thai_text = document.getElementById('thai_text').value.trim();
+            if (isValidInput && thai_text) {
+                startRealTimeProcessing(thai_text);
+            }
+        }
+        
+        // Escape to clear textarea
+        if (e.key === 'Escape' && document.activeElement === document.getElementById('thai_text')) {
+            document.getElementById('thai_text').value = '';
+            document.getElementById('textStats').classList.add('d-none');
+            document.getElementById('validationFeedback').innerHTML = '';
+            isValidInput = false;
+        }
+    });
+    
+    function validateInput(text) {
+        fetch("{{ url_for('main.validate_input') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: text })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Validation error:', data.error);
+                return;
+            }
+            
+            updateValidationUI(data);
+        })
+        .catch(error => {
+            console.error('Validation request failed:', error);
+            document.getElementById('validationStatus').textContent = 'Error';
+        });
+    }
+    
+    function updateValidationUI(data) {
+        // Update text statistics
+        document.getElementById('tokenCount').textContent = data.token_count;
+        document.getElementById('tokenLimit').textContent = data.token_limit;
+        document.getElementById('thaiPercentage').textContent = Math.round(data.thai_percentage);
+        document.getElementById('sentenceCount').textContent = data.sentence_count;
+        
+        // Update token count color
+        const tokenElement = document.getElementById('tokenCount');
+        const tokenUsage = data.usage_percentage;
+        tokenElement.className = '';
+        if (tokenUsage >= 90) {
+            tokenElement.className = 'text-danger fw-bold';
+        } else if (tokenUsage >= 80) {
+            tokenElement.className = 'text-warning fw-bold';
+        } else {
+            tokenElement.className = 'text-success';
+        }
+        
+        // Update Thai percentage color
+        const thaiElement = document.getElementById('thaiPercentage');
+        const thaiPercent = Math.round(data.thai_percentage);
+        thaiElement.className = '';
+        if (thaiPercent >= 80) {
+            thaiElement.className = 'text-success';
+        } else if (thaiPercent >= 60) {
+            thaiElement.className = 'text-warning';
+        } else {
+            thaiElement.className = 'text-danger';
+        }
+        
+        // Update validation status
+        const statusElement = document.getElementById('validationStatus');
+        const textArea = document.getElementById('thai_text');
+        isValidInput = data.is_valid;
+        
+        if (data.is_valid) {
+            statusElement.textContent = data.has_warnings ? 'Valid (warnings)' : 'Valid';
+            statusElement.className = data.has_warnings ? 'text-warning' : 'text-success';
+            textArea.setAttribute('aria-invalid', 'false');
+        } else {
+            statusElement.textContent = 'Invalid';
+            statusElement.className = 'text-danger';
+            textArea.setAttribute('aria-invalid', 'true');
+        }
+        
+        // Update submit button state
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = !data.is_valid;
+        submitBtn.setAttribute('aria-disabled', !data.is_valid);
+        
+        // Clear any previous validation messages
+        document.getElementById('validationFeedback').innerHTML = '';
+        
+        // Show errors if any (including profanity)
+        if (data.has_errors && data.errors) {
+            showValidationErrors(data.errors);
+        }
+        
+        // Show warnings if any
+        if (data.has_warnings && data.warnings) {
+            showValidationWarnings(data.warnings);
+        }
+    }
+    
+    function showValidationErrors(errors) {
+        const errorMessages = errors.map(error => {
+            const message = error.message;
+            if (error.type === 'inappropriate_content') {
+                // Special handling for profanity with educational message
+                return `
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-octagon"></i>
+                        <strong>ข้อความไม่เหมาะสม:</strong><br>
+                        <span class="text-muted">${message.th}</span><br>
+                        <small class="text-muted mt-1 d-block">${message.en}</small>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            } else {
+                // Other types of errors
+                return `
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-x-circle"></i>
+                        <strong>ข้อผิดพลาด:</strong> ${message.th || message.en || message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            }
+        }).join('');
+        
+        document.getElementById('validationFeedback').innerHTML = errorMessages;
+    }
+    
+    function showValidationWarnings(warnings) {
+        const warningMessages = warnings.map(warning => {
+            const message = warning.message;
+            return `
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>คำเตือน:</strong> ${message.th}<br>
+                    <small class="text-muted">${message.en}</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }).join('');
+        
+        document.getElementById('validationFeedback').innerHTML += warningMessages;
+    }
+    
+    // Double-click prevention state
+    let isSubmitting = false;
+    let submitTimeout = null;
+    
+    // Real-time SSE form submission with progress tracking
+    document.getElementById('analyseForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // Always prevent default form submission
+        
+        // Prevent double submission
+        if (isSubmitting) {
+            console.log('Form submission already in progress, ignoring duplicate request');
+            return;
+        }
+        
+        const thai_text = document.getElementById('thai_text').value.trim();
+        
+        if (!thai_text) {
+            alert('กรุณาใส่ข้อความภาษาไทย / Please enter Thai text');
+            return;
+        }
+        
+        if (!isValidInput) {
+            alert('กรุณาแก้ไขข้อผิดพลาดก่อนส่ง / Please fix validation errors before submitting');
+            return;
+        }
+        
+        // Set submission state to prevent duplicates
+        isSubmitting = true;
+        document.body.classList.add('form-submitting');
+        
+        // Auto-reset submission state after timeout (safety net)
+        submitTimeout = setTimeout(() => {
+            isSubmitting = false;
+            document.body.classList.remove('form-submitting');
+            console.log('Auto-reset submission state after timeout');
+        }, 120000); // 2 minutes timeout
+        
+        // Start processing with countdown timer
+        startProcessingWithCountdown(thai_text);
+    });
+    
+    async function startProcessingWithCountdown(thai_text) {
+        console.log('Starting processing with countdown for text:', thai_text);
+        
+        // Get UI elements
+        const loadingSection = document.getElementById('loadingSection');
+        const submitBtn = document.getElementById('submitBtn');
+        const countdownTime = document.getElementById('countdownTime');
+        
+        try {
+            // Fetch estimated time from API
+            const response = await fetch("{{ url_for('main.get_average_response_time') }}");
+            const data = await response.json();
+            
+            // Calculate estimated time based on input length
+            const baseTime = data.average_time || 8.0;
+            const avgLength = data.average_input_length || 50;
+            const inputLength = thai_text.length;
+            
+            // Adjust time based on input length (longer text = more time)
+            const lengthFactor = Math.max(0.5, Math.min(2.0, inputLength / avgLength));
+            let estimatedTime = Math.round(baseTime * lengthFactor);
+            
+            // Show loading section and disable form
+            loadingSection.classList.remove('d-none');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> Processing...';
+            
+            // Add visual indication that request is being processed
+            submitBtn.style.opacity = '0.7';
+            submitBtn.setAttribute('title', 'Processing your request, please wait...');
+            
+            // Start countdown
+            startCountdown(estimatedTime);
+            
+            // Submit form directly to predict route
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ url_for('main.predict') }}";
+            form.style.display = 'none';
+            
+            const input = document.createElement('input');
+            input.name = 'thai_text';
+            input.value = thai_text;
+            form.appendChild(input);
+            
+            document.body.appendChild(form);
+            
+            // Reset submission state before navigation (since form will redirect)
+            isSubmitting = false;
+            document.body.classList.remove('form-submitting');
+            if (submitTimeout) {
+                clearTimeout(submitTimeout);
+                submitTimeout = null;
+            }
+            
+            form.submit();
+            
+        } catch (error) {
+            console.error('Error starting processing:', error);
+            handleProcessingError('Failed to start processing: ' + error.message);
+        }
+    }
+    
+    function startCountdown(seconds) {
+        const countdownTime = document.getElementById('countdownTime');
+        const loadingMessageEn = document.getElementById('loadingMessageEn');
+        const loadingMessageTh = document.getElementById('loadingMessageTh');
+        
+        let timeLeft = seconds;
+        
+        const updateCountdown = () => {
+            countdownTime.textContent = `~${timeLeft}`;
+            
+            if (timeLeft <= 0) {
+                loadingMessageEn.textContent = 'Taking longer than expected...';
+                loadingMessageTh.textContent = 'ใช้เวลานานกว่าที่คาดไว้...';
+                countdownTime.textContent = '...';
+                return;
+            }
+            
+            timeLeft--;
+        };
+        
+        // Update immediately and then every second
+        updateCountdown();
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        
+        // Clear interval after estimated time + buffer
+        setTimeout(() => {
+            clearInterval(countdownInterval);
+        }, (seconds + 5) * 1000);
+    }
+    
+    function handleProcessingError(errorMessage) {
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingSection = document.getElementById('loadingSection');
+        
+        // Reset submission state to allow retry
+        isSubmitting = false;
+        document.body.classList.remove('form-submitting');
+        if (submitTimeout) {
+            clearTimeout(submitTimeout);
+            submitTimeout = null;
+        }
+        
+        // Re-enable form
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-play-circle me-2" aria-hidden="true"></i> Analyze with AI';
+        
+        // Hide loading section
+        loadingSection.classList.add('d-none');
+        
+        // Show error message
+        alert(errorMessage);
+    }
+</script>
+{% endif %}
+{% endblock %}

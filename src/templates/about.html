@@ -1,0 +1,795 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - Thaislate.ai{% endblock %}
+
+{% block description %}Learn about Thaislate, our innovative Thai-English grammar learning tool powered by NLP. Discover our mission, technology, and commitment to enhancing language education.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, var(--button-primary) 0%, #6f42c1 100%);
+        color: white;
+        padding: 4rem 0;
+        margin-bottom: 3rem;
+    }
+    
+    
+    .about-section {
+        margin-bottom: 3rem;
+        padding: 2rem;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px var(--card-shadow);
+        border: 1px solid var(--border-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .about-section:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px var(--card-shadow);
+    }
+    
+    .section-icon {
+        font-size: 3rem;
+        color: var(--button-primary);
+        margin-bottom: 1rem;
+    }
+    
+    .team-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 8px 25px var(--card-shadow);
+        transition: transform 0.3s ease;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .contact-info {
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .feature-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    /* Enhanced Pipeline Technology Section */
+    .pipeline-container {
+        position: relative;
+        margin: 2rem 0;
+    }
+    
+    .pipeline-stage {
+        background: linear-gradient(135deg, var(--card-bg) 0%, var(--bg-secondary) 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .pipeline-stage::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--button-primary);
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+    
+    .pipeline-stage:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .pipeline-stage:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        border-color: var(--button-primary);
+    }
+    
+    .stage-number {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        background: var(--button-primary);
+        color: white;
+        border-radius: 50%;
+        line-height: 40px;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+    
+    .stage-icon {
+        font-size: 2.5rem;
+        color: var(--button-primary);
+        margin-bottom: 1rem;
+        display: block;
+    }
+    
+    .stage-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stage-model {
+        font-weight: 700;
+        color: var(--button-primary);
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stage-description {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+    
+    .pipeline-arrow {
+        position: absolute;
+        top: 50%;
+        right: -20px;
+        transform: translateY(-50%);
+        font-size: 2rem;
+        color: var(--button-primary);
+        z-index: 10;
+    }
+    
+    .pipeline-stage:last-child .pipeline-arrow {
+        display: none;
+    }
+    
+    /* Performance metrics styling */
+    .performance-grid {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        backdrop-filter: var(--glass-backdrop);
+    }
+    
+    .performance-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .performance-item:last-child {
+        border-bottom: none;
+    }
+    
+    .performance-icon {
+        width: 30px;
+        color: var(--button-primary);
+        margin-right: 1rem;
+    }
+    
+    .performance-label {
+        flex: 1;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    
+    .performance-value {
+        font-weight: 600;
+        color: var(--button-primary);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .pipeline-arrow {
+            display: none;
+        }
+        
+        .pipeline-stage {
+            margin-bottom: 2rem;
+        }
+    }
+    
+    .brand-highlight {
+        color: var(--button-primary);
+        font-weight: bold;
+    }
+    
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+    
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--button-primary);
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="about-hero text-center">
+    <div class="container">
+        {% if get_current_locale() == 'th' %}
+            <h1 class="display-4 mb-4"><span lang="th">เกี่ยวกับ</span> <span class="brand-highlight">Thaislate.ai</span></h1>
+            <p class="lead" lang="th">เชื่อมสะพานภาษาไทยและภาษาอังกฤษผ่านการเรียนรู้หลักไวยากรณ์อย่างชาญฉลาด</p>
+        {% else %}
+            <h1 class="display-4 mb-4">About <span class="brand-highlight">Thaislate.ai</span></h1>
+            <p class="lead">Bridging Thai and English through intelligent grammar learning</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+
+    {% if get_current_locale() == 'en' %}
+    <!-- English Content -->
+    <div>
+        <!-- Mission Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-bullseye section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Our Mission</h2>
+                    <p class="lead">We're developing an innovative educational tool that goes beyond simple translation – we're creating a bridge between Thai and English that helps learners truly understand the <em>why</em> behind grammar choices, not just the <em>what</em>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-exclamation-triangle section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">The Problem We're Solving</h2>
+                    <p>Thai English learners face unique challenges when mastering English grammar. Traditional translation tools provide answers but don't explain the reasoning behind grammatical structures. Our research found that learners need context-aware explanations that respect their Thai linguistic background while building confidence in English usage.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approach Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-lightbulb section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Our Approach</h2>
+                    <p class="mb-3">We believe effective language learning happens when students understand the <em>why</em> behind grammar rules, not just memorize patterns. Our educational philosophy centers on:</p>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <i class="bi bi-lightbulb-fill text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Explanatory Learning</h5>
+                            <p>Moving beyond "what" to "why" - helping students understand the reasoning behind English grammar choices</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-people-fill text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Thai-Centric Design</h5>
+                            <p>Built specifically for Thai speakers, respecting their linguistic background and learning patterns</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-arrow-up-right-circle text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Confidence Building</h5>
+                            <p>Gradual skill building through clear explanations that reduce anxiety and build competence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Info Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-mortarboard section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">About the Project</h2>
+                    <p class="mb-3">This research is being conducted as part of an MSc Computer Science with Speech and Language Processing program at the University of Sheffield. The project represents months of research into Thai-English language learning patterns, advanced natural language processing, and educational technology design.</p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">Jun-Sep</span>
+                            <small class="text-muted">2025 Research Timeline</small>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">MSc</span>
+                            <small class="text-muted">Computer Science Program</small>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">NLP</span>
+                            <small class="text-muted">Technology</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Audience Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-people section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Who We're Building For</h2>
+                    <p class="mb-3">Our tool is designed for Thai speakers at all levels of English proficiency who want to:</p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Understand the reasoning behind English grammar choices</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Build confidence in their English usage</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Learn from culturally appropriate explanations</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Move beyond rote memorization to genuine understanding</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-gear section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Our Technology</h2>
+                    <p class="mb-3">Our system utilizes a sophisticated three-stage NLP pipeline, each component carefully selected and optimized for Thai-English language learning:</p>
+                    <div class="pipeline-container">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">1</div>
+                                    <i class="bi bi-translate stage-icon"></i>
+                                    <div class="stage-title">Neural Translation Engine</div>
+                                    <div class="stage-model">Typhoon-Translate 4B</div>
+                                    <div class="stage-description">Local GGUF model deployment for lightning-fast Thai-to-English translation processing</div>
+                                    <div class="pipeline-arrow">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">2</div>
+                                    <i class="bi bi-diagram-3 stage-icon"></i>
+                                    <div class="stage-title">Hierarchical Tense Classifier</div>
+                                    <div class="stage-model">XLM-RoBERTa Custom</div>
+                                    <div class="stage-description">Fine-tuned multilingual model with coarse (3) and fine-grained (24) tense categories</div>
+                                    <div class="pipeline-arrow">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">3</div>
+                                    <i class="bi bi-chat-text stage-icon"></i>
+                                    <div class="stage-title">Intelligent Explanation Generator</div>
+                                    <div class="stage-model">Typhoon 2.1 12B Instruct</div>
+                                    <div class="stage-description">Advanced explanation generation with cultural context via Together NLP API</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="performance-grid">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-cpu me-2"></i>Performance Metrics</h6>
+                                <div class="performance-item">
+                                    <i class="bi bi-translate performance-icon"></i>
+                                    <span class="performance-label">Translation Speed</span>
+                                    <span class="performance-value">~1.2s avg</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-diagram-3 performance-icon"></i>
+                                    <span class="performance-label">Classification Accuracy</span>
+                                    <span class="performance-value">94.7% isolated</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-gear performance-icon"></i>
+                                    <span class="performance-label">Pipeline Accuracy</span>
+                                    <span class="performance-value">74% real-world</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-chat-text performance-icon"></i>
+                                    <span class="performance-label">Explanation Time</span>
+                                    <span class="performance-value">~11s generation</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-shield-check me-2"></i>Reliability Features</h6>
+                                <div class="performance-item">
+                                    <i class="bi bi-sliders performance-icon"></i>
+                                    <span class="performance-label">Confidence Tuning</span>
+                                    <span class="performance-value">Adaptive</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-check-circle performance-icon"></i>
+                                    <span class="performance-label">Input Validation</span>
+                                    <span class="performance-value">100 token limit</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-arrow-repeat performance-icon"></i>
+                                    <span class="performance-label">Fallback System</span>
+                                    <span class="performance-value">Graceful</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-shield performance-icon"></i>
+                                    <span class="performance-label">Content Filter</span>
+                                    <span class="performance-value">Thai profanity</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-person-badge section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Our Team</h2>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="team-card">
+                                <i class="bi bi-person-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                                <h5>Papatchol Thientong</h5>
+                                <p class="text-muted">Project Lead & Researcher</p>
+                                <small>MSc Computer Science Student<br>University of Sheffield</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="team-card">
+                                <i class="bi bi-person-workspace text-primary mb-3" style="font-size: 3rem;"></i>
+                                <h5>Ms. Varvara Papazoglou</h5>
+                                <p class="text-muted">Research Supervisor</p>
+                                <small>Department of Computer Science<br>University of Sheffield</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-envelope section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">Get in Touch</h2>
+                    <div class="contact-info">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-person-fill me-2"></i>Project Lead</h6>
+                                <p class="mb-2">Papatchol Thientong</p>
+                                <p class="mb-0"><i class="bi bi-envelope me-2"></i>pthientong1@sheffield.ac.uk</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-mortarboard me-2"></i>Research Supervisor</h6>
+                                <p class="mb-2">Ms. Varvara Papazoglou</p>
+                                <p class="mb-0"><i class="bi bi-envelope me-2"></i>v.papazoglou@sheffield.ac.uk</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Thai Content -->
+    <div>
+        <!-- Mission Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-bullseye section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">ภารกิจของเรา</h2>
+                    <p class="lead">เรากำลังพัฒนาเครื่องมือการศึกษาที่ก้าวข้ามการแปลภาษาธรรมดา เพื่อสร้างสะพานเชื่อมระหว่างภาษาไทยและอังกฤษ ช่วยให้ผู้เรียนเข้าใจ <em>เหตุผล</em> เบื้องหลังการเลือกใช้ไวยากรณ์อย่างแท้จริง ไม่ใช่แค่ <em>สิ่งที่</em> ควรใช้เท่านั้น</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-exclamation-triangle section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">ปัญหาที่เราแก้ไข</h2>
+                    <p>ผู้เรียนภาษาอังกฤษที่เป็นคนไทยเผชิญกับความท้าทายเฉพาะตัวในการเรียนรู้ไวยากรณ์ภาษาอังกฤษ เครื่องมือแปลภาษาแบบดั้งเดิมให้คำตอบแต่ไม่อธิบายเหตุผลเบื้องหลังโครงสร้างไวยากรณ์ งานวิจัยของเราพบว่าผู้เรียนต้องการคำอธิบายที่คำนึงถึงบริบท เคารพพื้นฐานภาษาไทยของพวกเขา พร้อมทั้งเสริมสร้างความมั่นใจในการใช้ภาษาอังกฤษ</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approach Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-lightbulb section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">แนวทางของเรา</h2>
+                    <p class="mb-3">เราเชื่อว่าการเรียนรู้ภาษาที่มีประสิทธิภาพเกิดขึ้นเมื่อผู้เรียนเข้าใจ <em>เหตุผล</em> เบื้องหลังกฎไวยากรณ์ ไม่ใช่แค่จำรูปแบบ ปรัชญาการศึกษาของเรามุ่งเน้น:</p>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <i class="bi bi-lightbulb-fill text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>การเรียนรู้เชิงอธิบาย</h5>
+                            <p>ก้าวข้ามจาก "อะไร" ไปสู่ "ทำไม" - ช่วยให้ผู้เรียนเข้าใจเหตุผลเบื้องหลังการเลือกใช้ไวยากรณ์ภาษาอังกฤษ</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-people-fill text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>การออกแบบเพื่อคนไทย</h5>
+                            <p>สร้างขึ้นเฉพาะสำหรับผู้พูดภาษาไทย เคารพพื้นฐานทางภาษาและรูปแบบการเรียนรู้ของพวกเขา</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="bi bi-arrow-up-right-circle text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>การสร้างความมั่นใจ</h5>
+                            <p>การพัฒนาทักษะแบบค่อยเป็นค่อยไปผ่านคำอธิบายที่ชัดเจน ลดความวิตกกังวลและเสริมสร้างความสามารถ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Info Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-mortarboard section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">เกี่ยวกับโครงการ</h2>
+                    <p class="mb-3">การวิจัยนี้เป็นส่วนหนึ่งของหลักสูตรปริญญาโท สาขาวิทยาการคอมพิวเตอร์ (Speech and Language Processing) มหาวิทยาลัยเชฟฟิลด์ โครงการนี้เป็นผลจากการวิจัยหลายเดือนเกี่ยวกับรูปแบบการเรียนรู้ภาษาไทย-อังกฤษ การประมวลผลภาษาธรรมชาติขั้นสูง และการออกแบบเทคโนโลยีเพื่อการศึกษา</p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">มิ.ย.-ก.ย.</span>
+                            <small class="text-muted">2568 ช่วงเวลาวิจัย</small>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">MSc</span>
+                            <small class="text-muted">หลักสูตรวิทยาการคอมพิวเตอร์</small>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">NLP</span>
+                            <small class="text-muted">การประมวลผลภาษาธรรมชาติ</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Audience Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-people section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">ใครคือกลุ่มเป้าหมายของเรา</h2>
+                    <p class="mb-3">เครื่องมือของเราออกแบบมาสำหรับผู้พูดภาษาไทยทุกระดับความสามารถภาษาอังกฤษที่ต้องการ:</p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>เข้าใจเหตุผลเบื้องหลังการเลือกใช้ไวยากรณ์ภาษาอังกฤษ</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>เสริมสร้างความมั่นใจในการใช้ภาษาอังกฤษ</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>เรียนรู้จากคำอธิบายที่เหมาะสมกับวัฒนธรรม</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>ก้าวข้ามการท่องจำไปสู่ความเข้าใจที่แท้จริง</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-gear section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">เทคโนโลยีของเรา</h2>
+                    <p class="mb-3">ระบบของเราใช้ไปป์ไลน์ NLP สามขั้นตอนที่ซับซ้อน แต่ละองค์ประกอบถูกเลือกและปรับแต่งอย่างระมัดระวังสำหรับการเรียนรู้ภาษาไทย-อังกฤษ:</p>
+                    <div class="pipeline-container">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">1</div>
+                                    <i class="bi bi-translate stage-icon"></i>
+                                    <div class="stage-title">เครื่องมือแปลภาษาแบบ Neural</div>
+                                    <div class="stage-model">Typhoon-Translate 4B</div>
+                                    <div class="stage-description">โมเดล GGUF ที่ติดตั้งในเครื่องสำหรับการแปลไทย-อังกฤษอย่างรวดเร็ว</div>
+                                    <div class="pipeline-arrow">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">2</div>
+                                    <i class="bi bi-diagram-3 stage-icon"></i>
+                                    <div class="stage-title">ตัวจำแนก Tense แบบลำดับชั้น</div>
+                                    <div class="stage-model">XLM-RoBERTa Custom</div>
+                                    <div class="stage-description">โมเดลหลายภาษาที่ปรับแต่งเฉพาะ พร้อมหมวดหมู่ tense แบบหยาบ (3) และละเอียด (24)</div>
+                                    <div class="pipeline-arrow">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="pipeline-stage">
+                                    <div class="stage-number">3</div>
+                                    <i class="bi bi-chat-text stage-icon"></i>
+                                    <div class="stage-title">ตัวสร้างคำอธิบายอัจฉริยะ</div>
+                                    <div class="stage-model">Typhoon 2.1 12B Instruct</div>
+                                    <div class="stage-description">การสร้างคำอธิบายขั้นสูงพร้อมบริบททางวัฒนธรรมผ่าน Together NLP API</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="performance-grid">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-cpu me-2"></i>ข้อมูลประสิทธิภาพ</h6>
+                                <div class="performance-item">
+                                    <i class="bi bi-translate performance-icon"></i>
+                                    <span class="performance-label">ความเร็วในการแปล</span>
+                                    <span class="performance-value">เฉลี่ย ~1.2 วิ</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-diagram-3 performance-icon"></i>
+                                    <span class="performance-label">ความแม่นยำการจำแนก</span>
+                                    <span class="performance-value">94.7% แยกส่วน</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-gear performance-icon"></i>
+                                    <span class="performance-label">ความแม่นยำไปป์ไลน์</span>
+                                    <span class="performance-value">74% โลกจริง</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-chat-text performance-icon"></i>
+                                    <span class="performance-label">เวลาสร้างคำอธิบาย</span>
+                                    <span class="performance-value">~11 วิ</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-shield-check me-2"></i>คุณสมบัติความน่าเชื่อถือ</h6>
+                                <div class="performance-item">
+                                    <i class="bi bi-sliders performance-icon"></i>
+                                    <span class="performance-label">การปรับความมั่นใจ</span>
+                                    <span class="performance-value">อัตโนมัติ</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-check-circle performance-icon"></i>
+                                    <span class="performance-label">การตรวจสอบข้อมูล</span>
+                                    <span class="performance-value">จำกัด 100 โทเค็น</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-arrow-repeat performance-icon"></i>
+                                    <span class="performance-label">ระบบสำรอง</span>
+                                    <span class="performance-value">ลื่นไหล</span>
+                                </div>
+                                <div class="performance-item">
+                                    <i class="bi bi-shield performance-icon"></i>
+                                    <span class="performance-label">ตัวกรองเนื้อหา</span>
+                                    <span class="performance-value">คำหยาบไทย</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-person-badge section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">ทีมของเรา</h2>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="team-card">
+                                <i class="bi bi-person-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                                <h5>ปภัสชล เทียนทอง</h5>
+                                <p class="text-muted">หัวหน้าโครงการและนักวิจัย</p>
+                                <small>นักศึกษาปริญญาโท วิทยาการคอมพิวเตอร์<br>มหาวิทยาลัยเชฟฟิลด์</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="team-card">
+                                <i class="bi bi-person-workspace text-primary mb-3" style="font-size: 3rem;"></i>
+                                <h5>Ms. Varvara Papazoglou</h5>
+                                <p class="text-muted">อาจารย์ที่ปรึกษาการวิจัย</p>
+                                <small>ภาควิชาวิทยาการคอมพิวเตอร์<br>มหาวิทยาลัยเชฟฟิลด์</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="about-section">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-envelope section-icon"></i>
+                </div>
+                <div class="col-md-10">
+                    <h2 class="mb-3">ติดต่อเรา</h2>
+                    <div class="contact-info">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-person-fill me-2"></i>หัวหน้าโครงการ</h6>
+                                <p class="mb-2">ปภัสชล เทียนทอง</p>
+                                <p class="mb-0"><i class="bi bi-envelope me-2"></i>pthientong1@sheffield.ac.uk</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="bi bi-mortarboard me-2"></i>อาจารย์ที่ปรึกษาการวิจัย</h6>
+                                <p class="mb-2">Ms. Varvara Papazoglou</p>
+                                <p class="mb-0"><i class="bi bi-envelope me-2"></i>v.papazoglou@sheffield.ac.uk</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}{% if get_current_locale() == 'th' %}ประสิทธิภาพตัวจำแนก BERT - Thaislate{% else %}BERT Classifier Performance - Thaislate{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS Variables for theme-aware colors */
+    :root {
+        --classifier-hero-bg: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        --classifier-hero-text: white;
+        --badge-excellent-bg: #d4edda;
+        --badge-excellent-text: #155724;
+        --badge-good-bg: #cce5ff;
+        --badge-good-text: #004085;
+        --badge-moderate-bg: #fff3cd;
+        --badge-moderate-text: #856404;
+        --badge-poor-bg: #f8d7da;
+        --badge-poor-text: #721c24;
+        --matrix-excellent-bg: #28a745;
+        --matrix-excellent-text: white;
+        --matrix-warning-bg: #ffc107;
+        --matrix-warning-text: #212529;
+        --table-success-bg: #28a745;
+        --table-success-text: white;
+    }
+    
+    [data-theme="dark"] {
+        --classifier-hero-bg: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        --classifier-hero-text: white;
+        --badge-excellent-bg: rgba(25, 135, 84, 0.2);
+        --badge-excellent-text: #40d989;
+        --badge-good-bg: rgba(13, 110, 253, 0.2);
+        --badge-good-text: #6ea8fe;
+        --badge-moderate-bg: rgba(255, 193, 7, 0.2);
+        --badge-moderate-text: #ffda6a;
+        --badge-poor-bg: rgba(220, 53, 69, 0.2);
+        --badge-poor-text: #ea6a75;
+        --matrix-excellent-bg: rgba(25, 135, 84, 0.8);
+        --matrix-excellent-text: white;
+        --matrix-warning-bg: rgba(255, 193, 7, 0.8);
+        --matrix-warning-text: white;
+        --table-success-bg: rgba(25, 135, 84, 0.8);
+        --table-success-text: white;
+    }
+    
+    .hero-section {
+        background: var(--classifier-hero-bg);
+        color: var(--classifier-hero-text);
+        padding: 3rem 0;
+        margin: -2rem -12px 3rem -12px;
+        border-radius: 0 0 1rem 1rem;
+    }
+    .metric-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 12px var(--card-shadow);
+        transition: transform 0.2s;
+        height: 100%;
+        color: var(--text-primary);
+    }
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px var(--card-shadow);
+    }
+    .performance-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .excellent { background-color: var(--badge-excellent-bg); color: var(--badge-excellent-text); }
+    .good { background-color: var(--badge-good-bg); color: var(--badge-good-text); }
+    .moderate { background-color: var(--badge-moderate-bg); color: var(--badge-moderate-text); }
+    .poor { background-color: var(--badge-poor-bg); color: var(--badge-poor-text); }
+    .progress-custom {
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .score-display {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--classifier-hero-text);
+    }
+    .confusion-table {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+    .confusion-table td {
+        min-width: 80px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        background: var(--card-bg);
+    }
+    .confusion-table th {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+    .confusion-table .table-success-header {
+        background: var(--table-success-bg) !important;
+        color: var(--table-success-text) !important;
+    }
+    .confusion-table .table-light-header {
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+    }
+    .confusion-matrix-excellent {
+        background: var(--matrix-excellent-bg) !important;
+        color: var(--matrix-excellent-text) !important;
+    }
+    .confusion-matrix-warning {
+        background: var(--matrix-warning-bg) !important;
+        color: var(--matrix-warning-text) !important;
+    }
+    .confusion-matrix-default {
+        background: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+    }
+    
+    /* Fix dark mode for list groups and tables */
+    .list-group-item {
+        background: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+        border-color: var(--border-color) !important;
+    }
+    
+    .card {
+        background: var(--card-bg) !important;
+        border-color: var(--border-color) !important;
+        color: var(--text-primary) !important;
+    }
+    
+    .table {
+        background: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+    }
+    
+    .table td, .table th {
+        background: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+        border-color: var(--border-color) !important;
+    }
+    
+    .table-hover tbody tr:hover {
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="bi bi-cpu"></i> 
+            {% if get_current_locale() == 'th' %}
+                ประสิทธิภาพตัวจำแนก BERT
+            {% else %}
+                BERT Classifier Performance
+            {% endif %}
+        </h1>
+        <h2 class="h4 mb-4">
+            {% if get_current_locale() == 'th' %}
+                การจำแนก Tense แบบละเอียดด้วย XLM-RoBERTa
+            {% else %}
+                Isolated XLM-RoBERTa Fine-grained Tense Classification
+            {% endif %}
+        </h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="score-display">{{ performance.classifier.metrics['Accuracy'] }}</div>
+                    <p class="lead mb-0">
+                        {% if get_current_locale() == 'th' %}ความแม่นยำ{% else %}Accuracy{% endif %}
+                    </p>
+                    <small style="opacity: 0.8;">
+                        {% if get_current_locale() == 'th' %}ความแม่นยำในการจำแนกโดยรวม{% else %}Overall classification accuracy{% endif %}
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="score-display">{{ performance.classifier.metrics['Macro F1 Score'] }}</div>
+                    <p class="lead mb-0">
+                        {% if get_current_locale() == 'th' %}Macro F1{% else %}Macro F1{% endif %}
+                    </p>
+                    <small style="opacity: 0.8;">
+                        {% if get_current_locale() == 'th' %}ค่าเฉลี่ย F1 ไม่ถ่วงน้ำหนัก{% else %}Unweighted average F1{% endif %}
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="score-display">{{ performance.classifier.metrics['Weighted F1 Score'] }}</div>
+                    <p class="lead mb-0">
+                        {% if get_current_locale() == 'th' %}Weighted F1{% else %}Weighted F1{% endif %}
+                    </p>
+                    <small style="opacity: 0.8;">
+                        {% if get_current_locale() == 'th' %}ค่า F1 ถ่วงน้ำหนักตามจำนวนตัวอย่าง{% else %}Support-weighted F1{% endif %}
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="score-display">469</div>
+                    <p class="lead mb-0">
+                        {% if get_current_locale() == 'th' %}ตัวอย่างทดสอบ{% else %}Test Samples{% endif %}
+                    </p>
+                    <small style="opacity: 0.8;">
+                        {% if get_current_locale() == 'th' %}24 ประเภท tense{% else %}24 tense classes{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Overview -->
+<section class="mb-5">
+    <div class="alert alert-success border-success">
+        <div class="row align-items-center">
+            <div class="col-md-1">
+                <i class="bi bi-check-circle-fill text-success fs-1"></i>
+            </div>
+            <div class="col-md-11">
+                <h5 class="alert-heading mb-2">
+                    {% if get_current_locale() == 'th' %}
+                        การทดสอบตัวจำแนกแบบแยก
+                    {% else %}
+                        Isolated Classifier Testing
+                    {% endif %}
+                </h5>
+                <p class="mb-0">
+                    {% if get_current_locale() == 'th' %}
+                        การประเมินนี้ทดสอบ <strong>เฉพาะตัวจำแนก XLM-RoBERTa</strong> แบบแยกเท่านั้น 
+                        โดยมุ่งเน้นที่ความสามารถในการจำแนกประโยคไทยเข้าไปใน 24 ประเภท tense แบบละเอียด 
+                        ไม่มีส่วนประกอบการแปลหรือคำอธิบาย
+                    {% else %}
+                        This evaluation tests <strong>only the XLM-RoBERTa classifier</strong> in isolation, focusing purely on its ability to 
+                        classify Thai sentences into 24 fine-grained tense categories. No translation or explanation components are involved.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-info border-info mt-3">
+        <div class="row align-items-center">
+            <div class="col-md-1">
+                <i class="bi bi-info-circle-fill text-info fs-1"></i>
+            </div>
+            <div class="col-md-11">
+                <h5 class="alert-heading mb-2">
+                    {% if get_current_locale() == 'th' %}
+                        ลักษณะของชุดข้อมูล
+                    {% else %}
+                        Dataset Characteristics
+                    {% endif %}
+                </h5>
+                <p class="mb-0">
+                    {% if get_current_locale() == 'th' %}
+                        ชุดข้อมูลทดสอบประกอบด้วย <strong>ประโยคง่าย</strong> เป็นหลัก แทนที่จะเป็นประโยคประสมหรือซับซ้อน 
+                        นั่นหมายความว่าตัวจำแนกถูกฝึกและทดสอบกับประโยคภาษาอังกฤษที่ตรงไปตรงมา (แปลจากภาษาไทย) 
+                        ที่มีอนุประโยคหลักเดียว ซึ่งช่วยให้ได้ความแม่นยำสูงโดยหลีกเลี่ยงความกำกวมที่อาจเกิดจาก tense หลายตัวในโครงสร้างที่ซับซ้อน
+                    {% else %}
+                        The test dataset consists primarily of <strong>simple sentences</strong> rather than compound or complex sentences. 
+                        This means the classifier was trained and tested on straightforward English sentences (translated from Thai) with single main clauses, 
+                        which helps achieve high accuracy by avoiding the ambiguity that can arise from multiple tenses within compound-complex structures.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Performance Overview -->
+<section class="mb-5">
+    <h3 class="mb-4">
+        {% if get_current_locale() == 'th' %}
+            ภาพรวมประสิทธิภาพ
+        {% else %}
+            Performance Overview
+        {% endif %}
+    </h3>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="metric-card">
+                <h5><i class="bi bi-bullseye me-2 text-success"></i>
+                    {% if get_current_locale() == 'th' %}
+                        ความแม่นยำโดยรวม
+                    {% else %}
+                        Overall Accuracy
+                    {% endif %}
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="h3 mb-0">{{ performance.classifier.metrics['Accuracy'] }}</span>
+                    <span class="performance-badge excellent">
+                        {% if get_current_locale() == 'th' %}ยอดเยี่ยม{% else %}Excellent{% endif %}
+                    </span>
+                </div>
+                <div class="progress progress-custom">
+                    <div class="progress-bar bg-success" style="width: 94.7%"></div>
+                </div>
+                <small class="text-muted">
+                    {% if get_current_locale() == 'th' %}
+                        จำแนกถูกต้อง 444 จาก 469 ตัวอย่าง
+                    {% else %}
+                        444 out of 469 samples correctly classified
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="metric-card">
+                <h5><i class="bi bi-graph-up me-2 text-success"></i>
+                    {% if get_current_locale() == 'th' %}
+                        คะแนน Macro F1
+                    {% else %}
+                        Macro F1 Score
+                    {% endif %}
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="h3 mb-0">{{ performance.classifier.metrics['Macro F1 Score'] }}</span>
+                    <span class="performance-badge excellent">
+                        {% if get_current_locale() == 'th' %}ยอดเยี่ยม{% else %}Excellent{% endif %}
+                    </span>
+                </div>
+                <div class="progress progress-custom">
+                    <div class="progress-bar bg-success" style="width: 91.3%"></div>
+                </div>
+                <small class="text-muted">
+                    {% if get_current_locale() == 'th' %}
+                        ค่าเฉลี่ยไม่ถ่วงน้ำหนักทั้ง 24 คลาส
+                    {% else %}
+                        Unweighted average across all 24 classes
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="metric-card">
+                <h5><i class="bi bi-bar-chart me-2 text-success"></i>
+                    {% if get_current_locale() == 'th' %}
+                        คะแนน Weighted F1
+                    {% else %}
+                        Weighted F1 Score
+                    {% endif %}
+                </h5>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="h3 mb-0">{{ performance.classifier.metrics['Weighted F1 Score'] }}</span>
+                    <span class="performance-badge excellent">
+                        {% if get_current_locale() == 'th' %}ยอดเยี่ยม{% else %}Excellent{% endif %}
+                    </span>
+                </div>
+                <div class="progress progress-custom">
+                    <div class="progress-bar bg-success" style="width: 94.6%"></div>
+                </div>
+                <small class="text-muted">
+                    {% if get_current_locale() == 'th' %}
+                        ถ่วงน้ำหนักตามจำนวนตัวอย่างของแต่ละคลาส
+                    {% else %}
+                        Weighted by class support (sample count)
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Confusion Matrix -->
+<section class="mb-5">
+    <h3 class="mb-4">
+        {% if get_current_locale() == 'th' %}
+            Confusion Matrix - การจำแนก Tense แบบหยาบ
+        {% else %}
+            Confusion Matrix - Coarse Tense Classification
+        {% endif %}
+    </h3>
+    <div class="card shadow-sm" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+        <div class="card-body" style="color: var(--text-primary);">
+            <div class="table-responsive">
+                <table class="table table-bordered confusion-table">
+                    <thead>
+                        <tr>
+                            <th class="table-success-header">Actual \ Predicted</th>
+                            <th class="table-success-header">Past</th>
+                            <th class="table-success-header">Present</th>
+                            <th class="table-success-header">Future</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if performance.classifier.confusion_matrix %}
+                            {% for actual, predictions in performance.classifier.confusion_matrix.items() %}
+                            <tr>
+                                <th class="table-light-header">{{ actual }}</th>
+                                {% for pred_class in ['Past', 'Present', 'Future'] %}
+                                    <td class="{% if predictions[pred_class] > 95 %}confusion-matrix-excellent{% elif predictions[pred_class] > 0 %}confusion-matrix-warning{% else %}confusion-matrix-default{% endif %}">
+                                        {{ "%.2f"|format(predictions[pred_class]) }}%
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-3 mb-0">
+                <i class="bi bi-info-circle"></i> 
+                {% if get_current_locale() == 'th' %}
+                    การจำแนกที่ใกล้สมบูรณ์แบบด้วยความสับสนน้อยที่สุดระหว่างประเภท tense
+                {% else %}
+                    Near-perfect classification with minimal confusion between tense categories.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Per-Class Performance -->
+<section class="mb-5">
+    <h3 class="mb-4">
+        {% if get_current_locale() == 'th' %}
+            การวิเคราะห์ประสิทธิภาพแต่ละคลาส
+        {% else %}
+            Per-Class Performance Analysis
+        {% endif %}
+    </h3>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trophy-fill"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            ประสิทธิภาพสมบูรณ์แบบ (F1 = 1.000)
+                        {% else %}
+                            Perfect Performance (F1 = 1.000)
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body" style="color: var(--text-primary);">
+                    {% if performance.classifier.top_performing_labels %}
+                        <div class="list-group list-group-flush">
+                            {% for label_data in performance.classifier.top_performing_labels %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span>{{ label_data.label }}</span>
+                                <span class="badge bg-success rounded-pill">{{ "%.3f"|format(label_data.f1) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <hr>
+                    <small class="text-muted">
+                        {% if get_current_locale() == 'th' %}
+                            6 จาก 24 คลาสได้รับการจำแนกที่สมบูรณ์แบบ
+                        {% else %}
+                            6 out of 24 classes achieved perfect classification
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle-fill"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            คลาสที่ท้าทาย
+                        {% else %}
+                            Challenging Classes
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body" style="color: var(--text-primary);">
+                    {% if performance.classifier.challenging_labels %}
+                        <div class="list-group list-group-flush">
+                            {% for label_data in performance.classifier.challenging_labels %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span>{{ label_data.label }}</span>
+                                <span class="badge {% if label_data.f1 < 0.5 %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill">{{ "%.3f"|format(label_data.f1) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <hr>
+                    <small class="text-muted">
+                        {% if get_current_locale() == 'th' %}
+                            4 คลาสต้องการปรับปรุงเพื่อคุณภาพที่ดีขึ้น
+                        {% else %}
+                            4 classes require attention for improvement
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Detailed Class Breakdown -->
+<section class="mb-5">
+    <h3 class="mb-4">
+        {% if get_current_locale() == 'th' %}
+            ผลลัพธ์ตามลาเบลครบถ้วน
+        {% else %}
+            Complete Per-Label Results
+        {% endif %}
+    </h3>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-success">
+                        <tr>
+                            <th>Label</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                            <th>Support</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>50PERC</td><td>1.000</td><td>0.917</td><td>0.957</td><td>24</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>BEFOREPAST</td><td>1.000</td><td>1.000</td><td>1.000</td><td>22</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>DOINGATSOMETIMEPAST</td><td>1.000</td><td>1.000</td><td>1.000</td><td>2</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>DURATION</td><td>1.000</td><td>1.000</td><td>1.000</td><td>18</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>EXP</td><td>0.917</td><td>1.000</td><td>0.957</td><td>11</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>FACT</td><td>0.905</td><td>0.864</td><td>0.884</td><td>22</td><td><span class="badge bg-info">Good</span></td></tr>
+                        <tr><td>HABIT</td><td>1.000</td><td>0.933</td><td>0.966</td><td>15</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>HAPPENING</td><td>0.882</td><td>0.882</td><td>0.882</td><td>51</td><td><span class="badge bg-info">Good</span></td></tr>
+                        <tr><td>HEADLINE</td><td>0.889</td><td>1.000</td><td>0.941</td><td>8</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>INTERRUPT</td><td>1.000</td><td>0.947</td><td>0.973</td><td>19</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>JUSTFIN</td><td>1.000</td><td>1.000</td><td>1.000</td><td>16</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>LONGFUTURE</td><td>1.000</td><td>1.000</td><td>1.000</td><td>53</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>NORFIN</td><td>0.974</td><td>1.000</td><td>0.987</td><td>38</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr class="table-warning"><td>NOWADAYS</td><td>0.333</td><td>0.286</td><td>0.308</td><td>7</td><td><span class="badge bg-danger">Poor</span></td></tr>
+                        <tr><td>PREDICT</td><td>0.970</td><td>1.000</td><td>0.985</td><td>32</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>PROGRESS</td><td>0.947</td><td>0.947</td><td>0.947</td><td>19</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr class="table-warning"><td>PROMISE</td><td>0.600</td><td>0.600</td><td>0.600</td><td>5</td><td><span class="badge bg-warning text-dark">Moderate</span></td></tr>
+                        <tr><td>RESULT</td><td>1.000</td><td>0.933</td><td>0.966</td><td>15</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr class="table-warning"><td>RIGHTNOW</td><td>0.778</td><td>0.875</td><td>0.824</td><td>8</td><td><span class="badge bg-info">Good</span></td></tr>
+                        <tr class="table-warning"><td>SAYING</td><td>0.833</td><td>0.833</td><td>0.833</td><td>6</td><td><span class="badge bg-info">Good</span></td></tr>
+                        <tr><td>SCHEDULEDFUTURE</td><td>0.941</td><td>1.000</td><td>0.970</td><td>32</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>SINCEFOR</td><td>1.000</td><td>1.000</td><td>1.000</td><td>19</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                        <tr><td>SUREFUT</td><td>0.929</td><td>0.929</td><td>0.929</td><td>14</td><td><span class="badge bg-success">Excellent</span></td></tr>
+                        <tr><td>WILLCONTINUEINFUTURE</td><td>1.000</td><td>1.000</td><td>1.000</td><td>13</td><td><span class="badge bg-success">Perfect</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Key Insights -->
+<section class="mb-5">
+    <h3 class="mb-4">
+        {% if get_current_locale() == 'th' %}
+            ข้อมูลเชิงลึกสำคัญ
+        {% else %}
+            Key Insights
+        {% endif %}
+    </h3>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-success" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-star-fill me-2"></i>
+                        {% if get_current_locale() == 'th' %}
+                            จุดแข็งของตัวจำแนก
+                        {% else %}
+                            Classifier Strengths
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body" style="color: var(--text-primary);">
+                    <ul class="mb-0">
+                        <li><strong>High Accuracy:</strong> 94.7% overall classification accuracy</li>
+                        <li><strong>Perfect Classes:</strong> 6/24 classes with F1 = 1.000</li>
+                        <li><strong>Balanced Performance:</strong> Strong macro and weighted F1 scores</li>
+                        <li><strong>Robust Architecture:</strong> XLM-RoBERTa multilingual capabilities</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-warning" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-target me-2"></i>
+                        {% if get_current_locale() == 'th' %}
+                            เป้าหมายการปรับปรุง
+                        {% else %}
+                            Improvement Targets
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body" style="color: var(--text-primary);">
+                    <ul class="mb-0">
+                        <li><strong>NOWADAYS:</strong> F1 = 0.308 (lowest performing class)</li>
+                        <li><strong>PROMISE:</strong> F1 = 0.600 (context-dependent challenges)</li>
+                        <li><strong>Temporal Nuances:</strong> RIGHTNOW, SAYING classes need attention</li>
+                        <li><strong>Data Imbalance:</strong> Some classes have very few samples</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

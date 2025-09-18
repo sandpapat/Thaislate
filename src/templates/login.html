@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}{% if get_current_locale() == 'th' %}เข้าสู่ระบบ - เครื่องมือเรียน Grammar ไทย-อังกฤษ{% else %}Login - Thai-English Grammar Learning Tool{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">
+                    <i class="bi bi-key"></i> 
+                    {% if get_current_locale() == 'th' %}
+                        <span lang="th">เข้าสู่ระบบ</span>
+                    {% else %}
+                        Login
+                    {% endif %}
+                </h2>
+                
+                <p class="text-center text-muted mb-4">
+                    {% if get_current_locale() == 'th' %}
+                        <span lang="th">กรอกรหัสสมมติ 5 หลักเพื่อเข้าใช้ระบบ</span>
+                    {% else %}
+                        Enter your 5-character pseudocode to access the system
+                    {% endif %}
+                </p>
+                
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-4">
+                        <label for="pseudocode" class="form-label">
+                            {% if get_current_locale() == 'th' %}
+                                <span lang="th">รหัส 5 หลัก</span>
+                            {% else %}
+                                5-Character Code
+                            {% endif %}
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg text-center" 
+                               id="pseudocode" 
+                               name="pseudocode" 
+                               maxlength="5" 
+                               pattern="[A-Za-z0-9]{5}" 
+                               placeholder="{% if get_current_locale() == 'th' %}USER1 หรือ 90001{% else %}USER1 or 90001{% endif %}"
+                               required
+                               autocomplete="off">
+                        <div class="form-text text-center">
+                            {% if get_current_locale() == 'th' %}
+                                <span lang="th">กรอกรหัส 5 หลัก (ตัวอักษรและตัวเลขเท่านั้น)</span>
+                            {% else %}
+                                Enter your 5-character code (letters and numbers only)
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            <span lang="th">เข้าสู่ระบบ</span>
+                        {% else %}
+                            Login
+                        {% endif %}
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- Pseudocode Generation Guide -->
+                <div class="alert alert-info">
+                    <h6 class="alert-heading mb-2">
+                        <i class="bi bi-info-circle"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            <span lang="th">ลืมรหัสผู้เข้าร่วมของคุณ?</span>
+                        {% else %}
+                            Forgot your participant code?
+                        {% endif %}
+                    </h6>
+                    <p class="small mb-2">
+                        {% if get_current_locale() == 'th' %}
+                            <span lang="th">เพื่อปกป้องความเป็นส่วนตัวของท่านในขณะที่ยอมให้ท่านเข้าร่วมระยะที่สอง ท่านจะสร้างรหัสผู้เข้าร่วมเฉพาะตัวของท่านเองโดยใช้อัลกอริธึมง่าย ๆ ที่อิงจากข้อมูลส่วนบุคคลที่ไม่สามารถติดตามกลับมาถึงตัวท่านได้:</span>
+                        {% else %}
+                            To protect your privacy while allowing you to participate in second phase, you will generate your own unique participant code using a simple algorithm based on personal information that cannot be traced back to you:
+                        {% endif %}
+                    </p>
+                    
+                    <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="collapse" data-bs-target="#codeGuide" aria-expanded="false" aria-controls="codeGuide">
+                        <i class="bi bi-chevron-down"></i> 
+                        {% if get_current_locale() == 'th' %}
+                            <span lang="th">ดูวิธีสร้างรหัส</span>
+                        {% else %}
+                            Show how to generate code
+                        {% endif %}
+                    </button>
+                    
+                    <div class="collapse mt-3" id="codeGuide">
+                        <div class="card card-body small">
+                            <ol class="mb-2">
+                                <li>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">อักษรตัวแรกของเดือนที่เกิด (เช่น มกราคม = J, มีนาคม = M)</span>
+                                    {% else %}
+                                        First letter of your birth month (e.g., January = J, March = M)
+                                    {% endif %}
+                                </li>
+                                <li>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">หลักที่สองของอายุ (เช่น หากอายุ 24 ปี ใช้ 4)</span>
+                                    {% else %}
+                                        Second digit of your age (e.g., if 24 years old, use 4)
+                                    {% endif %}
+                                </li>
+                                <li>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">จำนวนตัวอักษรในชื่อแรกในภาษาอังกฤษของท่าน หารด้วย 10 เอาเศษ (เช่นถ้าชื่อภาษาอังกฤษท่านมี 11 ตัว = 1)</span>
+                                    {% else %}
+                                        Number of letters in your first name (if more than 10, take remainder after dividing by 10)
+                                    {% endif %}
+                                </li>
+                                <li>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">จำนวนพี่น้อง (ถ้าเกิน 10 เอาหลักหน่วยอย่างเดียว)</span>
+                                    {% else %}
+                                        Number of siblings (if more than 10, take only the units digit)
+                                    {% endif %}
+                                </li>
+                                <li>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">หลักสุดท้ายของหมายเลขโทรศัพท์</span>
+                                    {% else %}
+                                        Last digit of your phone number
+                                    {% endif %}
+                                </li>
+                            </ol>
+                            
+                            <div class="alert alert-light mb-0">
+                                <strong>
+                                    {% if get_current_locale() == 'th' %}
+                                        <span lang="th">ตัวอย่าง:</span>
+                                    {% else %}
+                                        Example:
+                                    {% endif %}
+                                </strong>
+                                <br>
+                                {% if get_current_locale() == 'th' %}
+                                    <span lang="th">หากท่านเกิดเดือนมิถุนายน อายุ 23 ชื่อ "Somchai" (7 ตัวอักษร) มีพี่น้อง 2 คน และหมายเลขโทรศัพท์ลงท้ายด้วย 8 รหัสของท่านจะเป็น: <strong>J3728</strong></span>
+                                {% else %}
+                                    If you were born in June, age 23, first name "Somchai" (7 letters), have 2 siblings, and phone number ending in 8, your code would be: <strong>J3728</strong>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-center text-muted small">
+                    <i class="bi bi-shield-lock"></i> 
+                    {% if get_current_locale() == 'th' %}
+                        <span lang="th">การมีส่วนร่วมของคุณเป็นแบบไม่ระบุตัวตน ไม่มีการเก็บข้อมูลส่วนบุคคล</span>
+                    {% else %}
+                        Your participation is anonymous. No personal information is stored.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-focus on the input field
+document.getElementById('pseudocode').focus();
+
+// Allow only alphanumeric input (letters and numbers)
+document.getElementById('pseudocode').addEventListener('input', function(e) {
+    // Remove any invalid characters, keep only letters and numbers
+    this.value = this.value.replace(/[^A-Za-z0-9]/g, '');
+    // Convert to uppercase for consistency
+    this.value = this.value.toUpperCase();
+});
+</script>
+{% endblock %}
